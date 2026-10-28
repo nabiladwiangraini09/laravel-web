@@ -1,13 +1,17 @@
 <x-app>
 
 
-    <x-slot:title>Create Student</x-slot:title>
+    <x-slot:title>Edit Student</x-slot:title>
 
 
+    @if (session('success'))
+        </div>
+        <div class="alert alert-success" role="alert">
+            {{ session('success') }}
+        </div>
+    @endif
 
-
-
-    <Form method="POST" action="{{ route('student.store') }}">
+    <form method="POST" action="{{ route('student.store') }}">
 
 
         @csrf
@@ -16,7 +20,8 @@
         <div class="mb-3">
             <label for="name" class="form-label">Name</label>
 
-            <input type="text" class="form-control @error('name') is-invalid @enderror" id="name"name="name">
+            <input type="text" class="form-control @error('name') is-invalid @enderror" id="name"name="name"
+                value="{{ old('name') }}">
 
             @error('name')
                 <div class="invalid-feedback">{{ $message }}</div>
@@ -25,7 +30,8 @@
 
         <div class="mb-3">
             <label for="nim" class="form-label">NIM</label>
-            <input type="text" class="form-control @error('nim') is-invalid @enderror" id="nim"name="nim">
+            <input type="text" class="form-control @error('nim') is-invalid @enderror" id="nim"name="nim"
+                value="{{ old('nim') }}">
 
             @error('nim')
                 <div class="invalid-feedback">{{ $message }}</div>
@@ -38,7 +44,7 @@
 
         <button type="submit" class="btn btn-primary">Submit</button>
 
-    </Form>
+    </form>
 
 
 

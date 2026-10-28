@@ -28,6 +28,18 @@
 
                     <td>
 
+                        <a class="btn btn-warning" href="{{ route('student.edit', $student) }}" role="button">Edit</a>
+
+
+                        <form method="POST" action="{{ route('student.destroy', $student) }}"class="d-inline">
+
+
+                            @csrf
+                            @method('delete')
+                            <button type="submit" class="btn btn-danger"
+                                onclick="return confirm('Are you sure?')">Delete</button>
+                        </form>
+
                     </td>
                 </tr>
             @endforeach
