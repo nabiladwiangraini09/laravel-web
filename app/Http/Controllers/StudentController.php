@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Student;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class StudentController extends Controller 
 {
@@ -18,7 +19,7 @@ class StudentController extends Controller
 
             'title' => 'Student',
 
-            'students'=> Student::latest()->get(),
+            'students' => Student::orderByDesc('id')->paginate(100),
             
 
             ]);
@@ -40,17 +41,18 @@ class StudentController extends Controller
    
        $validated = $request->validate([
         'name' =>  'required',
-        'nim' =>   'required|numeric|digits:12',
+        'nim' => ['required', 'numeric', 'digits:12', Rule::unique('students', 'nim')],
     ],[
         'name.required' =>'Nama wajib di input',
         'nim.required' =>'NIM wajib di input',
         'nim.numeric' =>'NIM wajib berupa angka',
         'nim.digits' =>'NIM wajib 12 digit',
+        'nim.unique' =>'NIM sudah terdaftar.',
     ]);
     
     
     Student::create($validated);
-    return redirect('student.index')->withSuccess('Data berhasil ditambahkan');
+    return redirect()->route('student.index')->with('success', 'Data berhasil ditambahkan');
     
     }
     
@@ -59,13 +61,9 @@ class StudentController extends Controller
      * Display the specified resource.
      */
     public function show(string $id)
-    
-            
-{
-    /**
-     * Show the form for editing the specified resource.
-     */
-}
+    {
+        //
+    }
     public function edit(Student $student)
     {
                 return view('student.edit',[  
@@ -84,19 +82,26 @@ class StudentController extends Controller
 
     public function update(Request $request, Student $student)
     {
-               $validated = $request->validate([
+        $nimRules = ['required', 'numeric', 'digits:12'];
+
+        if ($request->input('nim') !== $student->nim) {
+            $nimRules[] = Rule::unique('students', 'nim')->ignore($student->id);
+        }
+
+        $validated = $request->validate([
         'name' =>  'required',
-        'nim' =>   'required|numeric|digits:12',
+        'nim' => $nimRules,
     ],[
         'name.required' =>'Nama wajib di input',
         'nim.required' =>'NIM wajib di input',
         'nim.numeric' =>'NIM wajib berupa angka',
         'nim.digits' =>'NIM wajib 12 digit',
+        'nim.unique' =>'NIM sudah terdaftar.',
     ]);
     
 
     $student->update($validated);
-    return redirect('student.index')->withSuccess('Data berhasil diubah');
+    return redirect()->route('student.index')->with('success', 'Data berhasil diubah');
     
     }
 
